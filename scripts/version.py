@@ -24,6 +24,15 @@ if os.path.exists(bp):
     b2 = re.sub(r'var V=\{[^}]*\};', "var V=" + json.dumps(V, separators=(",", ":")) + ";", b, count=1)
     if b2 != b:
         open(bp, "w", encoding="utf8").write(b2)
+# empreintes des histoires (data/histoires/<niveau>.js), écrites dans app/62j-histoires.js
+hp = os.path.join(ROOT, "app", "62j-histoires.js")
+if os.path.exists(hp):
+    h = open(hp, encoding="utf8").read()
+    d = os.path.join(ROOT, "data", "histoires")
+    HV = {f[:-3].upper(): hashlib.md5(open(os.path.join(d, f), "rb").read()).hexdigest()[:8] for f in sorted(os.listdir(d)) if f.endswith(".js")}
+    h2 = re.sub(r'var HV=\{[^}]*\};', "var HV=" + json.dumps(HV, separators=(",", ":")) + ";", h, count=1)
+    if h2 != h:
+        open(hp, "w", encoding="utf8").write(h2)
 s = re.sub(r'src="((?:app|data)/[^"?]+\.js)\?v=([0-9a-f]+)"', stamp, s)
 build = datetime.datetime.utcnow().strftime("%Y%m%d%H%M")
 s, n = re.subn(r'<meta name="castellum-build" content="[^"]*">', '<meta name="castellum-build" content="%s">' % build, s, count=1)

@@ -6311,11 +6311,12 @@ const TIPS={
  listen:"Touche le haut-parleur pour réécouter, et la tortue pour une version plus lente.",
  gap:"Lis toute la phrase, puis choisis le mot qui manque. La traduction est juste en dessous.",
  tf:"Est-ce que la traduction est correcte ? Réponds vite !",
+ hist:"Lis l'épisode (touche 🔊 pour l'écouter), puis dis si la phrase est vraie ou fausse dans l'histoire.",
  card:"Essaie de te souvenir avant de retourner la carte, puis dis honnêtement si tu savais.",
  dictee:"Écoute autant de fois que tu veux, puis écris ce que tu entends.",
  gaptype:"Écris la forme du verbe qui va avec le pronom."
 };
-function tipHTML(st){const k=st.k==="rev"||st.k==="mc"?null:st.k;if(!k||!TIPS[k]||(S.tips||{})[k])return "";S.tips=S.tips||{};S.tips[k]=1;save();
+function tipHTML(st){const k=st.hist?"hist":st.k==="rev"||st.k==="mc"?null:st.k;if(!k||!TIPS[k]||(S.tips||{})[k])return "";S.tips=S.tips||{};S.tips[k]=1;save();
   return `<div class="tip">${mascot("happy")}<p><b>Astuce du château</b>${esc(TIPS[k])}</p></div>`}
 const CHARS={fr:"é è ê à ç ù â î ô ë ï œ",it:"à è é ì ò ù",es:"á é í ó ú ñ ü ¿ ¡",pt:"ã õ á â à é ê í ó ô ú ç",de:"ä ö ü ß",nl:"é è ë ï ö",ro:"ă â î ș ț","ro-MD":"ă â î ș ț",ca:"à è é í ï ò ó ú ü ç ·",tr:"ç ğ ı İ ö ş ü",sv:"å ä ö",da:"æ ø å",no:"æ ø å",fi:"ä ö å",hu:"á é í ó ö ő ú ü ű",pl:"ą ć ę ł ń ó ś ź ż",sk:"á ä č ď é í ľ ň ó ô š ť ú ý ž",sl:"č š ž",hr:"č ć đ š ž",sr:"č ć đ š ž",lt:"ą č ę ė į š ų ū ž",sq:"ë ç",vi:"ă â đ ê ô ơ ư à á ả ã ạ",ga:"á é í ó ú",gd:"à è ì ò ù",cy:"â ê î ô û ŵ ŷ",br:"ñ ù ê",wo:"à é ë ó ñ ŋ",af:"ê ë î ô û ï é",lb:"é ë ä",ht:"è ò",lmo:"ö ü ò è é",pms:"ë ö ò è é",nap:"à è é ì ò ù",scn:"à è ì ò ù",la:"ā ē ī ō ū",kab:"č ḍ ǧ ɣ ḥ ɛ ṛ ṣ ṭ ẓ",en:"",ary:""};
 /* Langues à autre alphabet (grec, russe, arabe, japonais…) : on peut répondre en lettres latines.
@@ -6699,7 +6700,7 @@ function renderFoot(extra){
   const good=LX.state==="good";f.className="lx-foot "+(good?"good":"bad");
   const praise=pick(["Excellent !","Bravo !","Parfait !","Super !","Bien joué !","Magnifique !"]);
   const sv=st.it&&S.saved.some(w=>w.t===st.it.t&&w.lang===S.tgt);
-  const correct=good||st.k==="match"?"":st.k==="tf"?`${st.it.t} = ${st.it.s}`:st.k==="card"?`${st.it.t} = ${st.it.s}`:(st.full||answerOf(st));
+  const correct=good||st.k==="match"?"":st.hist?st.ans:st.k==="tf"?`${st.it.t} = ${st.it.s}`:st.k==="card"?`${st.it.t} = ${st.it.s}`:(st.full||answerOf(st));
   f.innerHTML=`<div class="foot-in"><div class="foot-msg"><span class="badge">${good?CHECK:CROSS}</span><div><b>${good?(extra||praise):(st.k==="card"?"On la revoit plus tard":"Bonne réponse :")}</b>${good?(LX.combo>=3?`<span>${LX.combo} bonnes réponses d'affilée !</span>`:(st.full?`<span lang="${S.tgt}">${esc(st.full)}</span>`:"")):`<span lang="${S.tgt}">${esc(correct)}</span>${romanOK(st)&&correct===(st.full||answerOf(st))?`<small class="roman-ans" data-noi18n>${esc(romOf(st))}</small>`:""}`}</div></div>
     ${LX.game==="chrono"?"":`<div style="display:flex;gap:10px;flex:1;justify-content:flex-end;flex-wrap:wrap">${st.it?`<button class="icon-btn ${sv?"on":""}" data-lx="savecur" aria-label="Enregistrer">${sv?"★":"☆"}</button>`:""}<button class="btn ${good?"good":"bad"}" data-lx="next" id="nextBtn">Continuer</button></div>`}</div>`;
   if(LX.game!=="chrono")setTimeout(()=>$("#nextBtn")?.focus({preventScroll:true}),30);

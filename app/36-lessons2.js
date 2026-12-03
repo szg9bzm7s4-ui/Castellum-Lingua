@@ -45,7 +45,7 @@
       if(graded(s.k))seen.add(key)}
     // au moins deux exercices de production par leçon
     let n=steps.filter(s=>PROD.has(s.k)).length;
-    for(let i=steps.length-1;i>=0&&n<2;i--){const s=steps[i];if((s.k==='mc'||s.k==='rev'||s.k==='tf')&&s.it&&!s.alpha){const k=prodKind(s.it);if(k){try{const x=makeStep(k,s.it,items);if(x&&x.k===k){steps[i]=x;n++}}catch(e){}}}}
+    for(let i=steps.length-1;i>=0&&n<2;i--){const s=steps[i];if((s.k==='mc'||s.k==='rev'||s.k==='tf')&&s.it&&!s.alpha&&!s.hist){const k=prodKind(s.it);if(k){try{const x=makeStep(k,s.it,items);if(x&&x.k===k){steps[i]=x;n++}}catch(e){}}}}
     return steps}
 
   const prevBuild=buildLesson;
@@ -92,7 +92,7 @@
     switch(st.k){
       case 'mc':case 'listen':{if(!it)return '';let h=`${q(it.t,tg)} <span>veut dire</span> ${q(it.s)}.`;const o=chosen&&findBy('t',chosen);if(o&&o.t!==it.t)h+=` <span>Ta réponse</span> ${q(o.t,tg)} <span>veut dire</span> ${q(o.s)}.`;return h}
       case 'rev':{if(!it)return '';let h=`${q(it.t,tg)} <span>veut dire</span> ${q(it.s)}.`;const o=chosen&&findBy('s',chosen);if(o&&o.s!==it.s)h+=` ${q(o.s)} <span>se dirait</span> ${q(o.t,tg)}.`;return h}
-      case 'tf':return it?`${q(it.t,tg)} <span>veut dire</span> ${q(it.s)}${st.shown&&st.shown!==it.s?` <span>et non</span> ${q(st.shown)}`:''}.`:'';
+      case 'tf':if(st.hist)return st.ans===st.opts[0]?`${q(it.t,tg)} : <span>c'est bien ce que raconte l'épisode.</span>`:`${q(it.t,tg)} : <span>ce n'est pas ce que raconte l'épisode. Relis-le, la réponse y est.</span>`;return it?`${q(it.t,tg)} <span>veut dire</span> ${q(it.s)}${st.shown&&st.shown!==it.s?` <span>et non</span> ${q(st.shown)}`:''}.`:'';
       case 'story':return it?`${q(it.t,tg)} = ${q(it.s)}`:'';
       case 'gap':{let h=`<span>Le mot qui manque est</span> ${q(st.ans,st.lang||tg)}.`;if(st.full&&st.hint)h+=` ${q(st.full,tg)} = ${q(st.hint)}.`;else if(st.hint)h+=` <span>Indice :</span> <span data-noi18n>${E(st.hint)}</span>.`;const o=chosen&&findBy('t',chosen);if(o)h+=` ${q(o.t,tg)} <span>veut dire</span> ${q(o.s)}.`;return h}
       case 'build':{if(!it)return '';const mine=(st.built||[]).map(ix=>st.bank[ix]),want=it.t.split(/\s+/);
