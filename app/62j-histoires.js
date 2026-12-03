@@ -11,7 +11,7 @@
   const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const COLS=["fr","it","es","pt","en","de","nl","ary"];
   /* empreinte de chaque fichier d'histoires, tenue à jour par scripts/version.py */
-  var HV={"A1":"5c4e5d4f","A2":"a6c61ad9"};const AVAIL=Object.keys(HV);
+  var HV={"A1":"5c4e5d4f","A2":"a6c61ad9","B1":"2dce0566"};const AVAIL=Object.keys(HV);
   const ST={},loading={};
   window.__castellumStories=function(lv,d){ST[lv]=d};
   function load(lv){if(!AVAIL.includes(lv))return Promise.resolve(null);if(ST[lv])return Promise.resolve(ST[lv]);if(loading[lv])return loading[lv];
