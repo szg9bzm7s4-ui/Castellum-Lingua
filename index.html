@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta name="castellum-build" content="202612031426">
+<meta name="castellum-build" content="202612071410">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Apprends 63 langues avec le château : leçons, jeux, alphabets, grammaire et dictionnaire.">
@@ -9,8 +9,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Castellum">
-<link rel="icon" href="img/app/713ecf2461b0.jpg">
-<link rel="apple-touch-icon" href="img/app/713ecf2461b0.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="img/app/icon-192.png">
+<link rel="apple-touch-icon" href="img/app/icon-180.png">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 /* === MON CHATEAU · composant visuel isolé === */
 .castle-progress-card{overflow:hidden;padding:0}.castle-progress-head{padding:18px 18px 14px;display:flex;align-items:center;gap:14px}.castle-progress-icon{width:70px;height:70px;border-radius:18px;display:grid;place-items:center;font-size:42px;background:linear-gradient(145deg,#eef3ff,#fff7df);border:1px solid var(--line);flex:0 0 auto}.castle-progress-info{min-width:0;flex:1}.castle-progress-info h2{margin:0 0 4px}.castle-progress-info p{margin:0}.castle-xp-row{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:.86rem}.castle-xp-bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:7px}.castle-xp-bar>i{display:block;height:100%;background:linear-gradient(90deg,#E0A21B,#F6B73C);border-radius:inherit}.castle-levels{border-top:1px solid var(--line);padding:0 16px 16px}.castle-levels summary{cursor:pointer;font-weight:800;padding:14px 2px;color:var(--accent);list-style:none}.castle-levels summary::-webkit-details-marker{display:none}.castle-level-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.castle-lv{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card);text-align:center;position:relative}.castle-lv.current{outline:2px solid #E0A21B;background:#fff9e8}.castle-lv.locked{opacity:.55}.castle-lv .castle-emoji{font-size:28px;display:block;margin-bottom:4px}.castle-lv b{display:block;font-size:.8rem;line-height:1.15}.castle-lv small{display:block;font-size:.72rem;color:var(--muted);margin-top:3px}@media(max-width:650px){.castle-progress-head{padding:14px}.castle-progress-icon{width:58px;height:58px;font-size:34px}.castle-level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.castle-xp-row{font-size:.78rem}}
@@ -2933,6 +2934,7 @@ button.rk-chip:hover{background:rgba(255,255,255,.26)}
 <script id="castellum-dialogues" src="app/62h-dialogues.js?v=9f61d298"></script>
 <script id="castellum-langue-interface" src="app/62i-langue-interface.js?v=8a491bcd"></script>
 <script id="castellum-histoires" src="app/62j-histoires.js?v=0b44ea7b"></script>
+<script id="castellum-hors-ligne" src="app/62k-hors-ligne.js?v=b1fab6bc"></script>
 <style id="castellum-affiche">
 /* Thème « Affiche » : gros titres, contours épais, aplats de couleur, ombres franches.
    Dernière feuille de style de la page : elle redéfinit les couleurs de base puis les composants. */
