@@ -3,7 +3,9 @@
 // peuvent appeler la fonction (vérification du jeton Supabase, activée par défaut).
 import Anthropic from "npm:@anthropic-ai/sdk@0.131.0";
 
-const client = new Anthropic(); // lit ANTHROPIC_API_KEY dans les secrets de la fonction
+// Le client n'est créé qu'au premier appel : sans le secret ANTHROPIC_API_KEY, la fonction répond 404
+// et l'appli propose alors d'utiliser une clé personnelle, au lieu d'afficher une erreur.
+let client: Anthropic | null = null;
 const MODEL = "claude-opus-5-5";
 
 const CORS = {
@@ -147,6 +149,8 @@ function systemPrompt(p: { lang: string; langName: string; srcName: string; leve
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: CORS });
+  if (!Deno.env.get("ANTHROPIC_API_KEY")) return new Response("Not configured", { status: 404, headers: CORS });
+  client ??= new Anthropic(); // lit ANTHROPIC_API_KEY dans les secrets de la fonction
 
   let body: any;
   try { body = await req.json(); } catch { return new Response("Bad JSON", { status: 400, headers: CORS }); }
@@ -172,7 +176,7 @@ Deno.serve(async (req) => {
   const stream = new ReadableStream({
     async start(controller) {
       try {
-        const s = client.beta.messages.stream({
+        const s = client!.beta.messages.stream({
           model: MODEL,
           max_tokens: 2048,
           output_config: { effort: "low" },
