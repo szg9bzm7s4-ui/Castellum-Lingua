@@ -32,10 +32,12 @@
       p.correct?`If the learner's last message contains mistakes in ${p.langName}, add a final line starting with "✏️ " that gives the corrected sentence and a very short explanation in ${p.srcName}. If there is no mistake, add nothing.`:"Do not correct the learner's mistakes; just keep the conversation natural.",
       `If ${p.langName} is not written in the Latin alphabet, write it in its own script and, for levels A1-B1, add a final line starting with "🔤 " giving a romanization of your reply.`,
       "Plain text only: no markdown, no lists, no headings."];
+    const PP=window.CastellumPersonas,pr=st.persona&&PP?PP.prompt(st.persona.id,p.level):null;
+    if(pr){lines[0]=pr;lines.splice(lines.findIndex(l=>/^Situation:/.test(l)),1)}
     if(ANCIENT.has(p.lang))lines.push(`${p.langName} is an ancient language: use its classical, attested forms; for modern things, use a natural periphrasis instead of inventing words.`);
     return lines.join("\n");
   }
-  const START_MSG=()=>st.mission?`[End-of-unit mission. Theme: "${st.mission.title}". We will have exactly 3 short exchanges in ${langName(S.tgt)}, at my level. Naturally use some of these words or phrases I have just learned, and encourage me to use them too: ${st.mission.words.join(" / ")}. Start now with a short greeting and one simple question about the theme.]`:`[Start the conversation now, in ${langName(S.tgt)}, with a short greeting suited to the situation.]`;
+  const START_MSG=()=>st.persona&&window.CastellumPersonas?window.CastellumPersonas.startMsg(st.persona.id):st.mission?`[End-of-unit mission. Theme: "${st.mission.title}". We will have exactly 3 short exchanges in ${langName(S.tgt)}, at my level. Naturally use some of these words or phrases I have just learned, and encourage me to use them too: ${st.mission.words.join(" / ")}. Start now with a short greeting and one simple question about the theme.]`:`[Start the conversation now, in ${langName(S.tgt)}, with a short greeting suited to the situation.]`;
   const userCount=()=>st.msgs.filter(m=>m.role==="user").length;
   function apiMessages(){const out=[];if(!st.msgs.length||st.msgs[0].role!=="user")out.push({role:"user",content:START_MSG()});let nu=0;st.msgs.forEach(m=>{if(m.content&&!m.err){let c=m.content;if(m.role==="user"){nu++;if(st.mission&&nu===3)c+="\n[This was my third and last message of the mission: reply briefly, congratulate me warmly in one sentence and do not ask any more question.]"}out.push({role:m.role,content:c})}});return out.slice(-24)}
 
@@ -69,7 +71,7 @@
     const {data}=await Cloud.client.auth.getSession();const tok=data?.session?.access_token;if(!tok)throw new Error("Reconnecte-toi pour discuter avec l'IA.");
     const url=cfg().supabaseUrl.replace(/\/$/,"")+"/functions/v1/"+(cfg().aiChatFunction||"castellum-chat");
     if(navigator.onLine===false)throw new Error("Pas de connexion internet pour le moment.");
-    let res;try{res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok,apikey:cfg().supabaseAnonKey||""},body:JSON.stringify({lang:S.tgt,langName:langName(S.tgt),srcName:langName(S.src),level:S.level||"A1",scenario:st.scen,correct:st.correct,messages:apiMessages()})})}catch(e){throw new Error("NOSERVER")}
+    let res;try{res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok,apikey:cfg().supabaseAnonKey||""},body:JSON.stringify({lang:S.tgt,langName:langName(S.tgt),srcName:langName(S.src),level:S.level||"A1",scenario:st.scen,character:st.persona?st.persona.id:undefined,correct:st.correct,messages:apiMessages()})})}catch(e){throw new Error("NOSERVER")}
     if(res.status===404)throw new Error("NOSERVER");
     if(!res.ok||!res.body)throw new Error(`Le serveur a répondu par une erreur (${res.status}).`);
     const rd=res.body.getReader(),dec=new TextDecoder();let txt="";
@@ -150,7 +152,7 @@
 .ac-entry b{display:block;font-size:1.02rem}.ac-entry small{color:var(--ink-2,#666)}.ac-entry .ac-ico{font-size:1.8rem}
 `;document.head.appendChild(s)}
   function openChat(){css();if(st.lang!==S.tgt){st.lang=S.tgt;st.msgs=[];st.err=""}st.open=true;st.settings=false;st.notice="";root=document.getElementById("aiChatRoot");if(!root){root=document.createElement("div");root.id="aiChatRoot";document.body.appendChild(root)}document.body.style.overflow="hidden";draw();if(!st.msgs.length&&!st.settings)mode().then(m=>{if(m)ask();else{st.settings=true;draw()}})}
-  function closeChat(){st.open=false;st.mission=null;try{rec&&rec.stop()}catch(e){}if(root)root.innerHTML="";document.body.style.overflow="";try{speechSynthesis.cancel()}catch(e){}}
+  function closeChat(){st.open=false;st.mission=null;st.persona=null;try{rec&&rec.stop()}catch(e){}if(root)root.innerHTML="";document.body.style.overflow="";try{speechSynthesis.cancel()}catch(e){}}
   function settingsV(){
     const k=getKey(),signed=cloudReady();
     return `<div class="ac-msgs">${st.notice?`<div class="ac-err">${E(st.notice)}</div>`:""}<div class="ac-card"><b>Comment se connecter à l'IA</b>
@@ -164,12 +166,12 @@
   }
   function draw(){
     if(!root||!st.open)return;
-    const head=`<div class="ac-head"><h2>💬 Conversation en ${E(langName(S.tgt))} · ${E(S.level||"A1")}</h2><button class="ac-x" data-ac="settings" title="Connexion">⚙️</button><button class="ac-x" data-ac="reset" title="Nouvelle conversation">↺</button><button class="ac-x" data-ac="close" aria-label="Fermer">✕</button></div>`;
+    const head=`<div class="ac-head"><h2>${st.persona?`${st.persona.ic} <span data-noi18n>${E(tr(st.persona.n))}</span> · ${E(langName(S.tgt))}`:`💬 Conversation en ${E(langName(S.tgt))}`} · ${E(S.level||"A1")}</h2><button class="ac-x" data-ac="settings" title="Connexion">⚙️</button><button class="ac-x" data-ac="reset" title="Nouvelle conversation">↺</button><button class="ac-x" data-ac="close" aria-label="Fermer">✕</button></div>`;
     if(st.settings){root.innerHTML=`<div class="ac-bg" data-ac="bg"><div class="ac" role="dialog">${head}${settingsV()}</div></div>`;return}
     const scen=SCEN.filter(([k])=>k!=="rome"||ANCIENT.has(S.tgt)||S.tgt==="la");
     const msgs=st.msgs.map((m,i)=>m.role==="user"?`<div class="ac-me">${E(m.content)}</div>`:`<div class="ac-ai"><div class="ac-bubble">${m.content?fmt(m.content):'<span class="spinner" style="display:inline-block"></span>'}</div>${m.content&&!(st.busy&&i===st.msgs.length-1)?`<button class="ac-say" data-ac="say" data-k="${i}" aria-label="Écouter">🔊</button>`:""}</div>`).join("");
     root.innerHTML=`<div class="ac-bg" data-ac="bg"><div class="ac" role="dialog" aria-label="Conversation IA">${head}
-      ${st.mission?missionBar():`<div class="ac-scen">${scen.map(([k,i,n])=>`<button data-ac="scen" data-k="${k}" aria-pressed="${st.scen===k}">${i} ${n}</button>`).join("")}</div>`}
+      ${st.mission?missionBar():st.persona?`<div class="ac-persona"><span class="pp-av" aria-hidden="true">${st.persona.ic}</span><span><b data-noi18n>${E(tr(st.persona.n))}</b><small>${E(tr("Personnage de l'histoire"))}</small></span><button type="button" data-pp-list="1">${E(tr("Changer"))}</button></div>`:`<div class="ac-scen">${scen.map(([k,i,n])=>`<button data-ac="scen" data-k="${k}" aria-pressed="${st.scen===k}">${i} ${n}</button>`).join("")}</div>`}
       <div class="ac-tog"><label><input type="checkbox" data-ac="correct" ${st.correct?"checked":""}> Corriger mes erreurs</label><label><input type="checkbox" data-ac="auto" ${st.auto?"checked":""}> Lire les réponses à voix haute</label></div>
       <div class="ac-msgs">${msgs||`<p class="ac-note">Choisis une situation : l'IA lance la conversation en ${E(langName(S.tgt))}, à ton niveau.</p>`}${st.err?`<div class="ac-err">${E(st.err)}</div>`:""}${st.mission&&st.mission.done&&!st.busy?`<div class="ac-card ac-win"><b>🏆 <span>Mission accomplie !</span></b><p class="ac-note"><span>Tu as tenu une vraie conversation en</span> ${E(langName(S.tgt))}. +15 XP</p><button class="ac-btn" data-ac="close" style="padding:12px">Terminer</button></div>`:""}</div>
       <form class="ac-foot" data-ac="form"${st.mission&&st.mission.done?' hidden':''}><button type="button" class="ac-btn alt ${st.listening?"on":""}" data-ac="mic" aria-label="Parler">🎤</button><textarea id="acIn" rows="1" placeholder="Écris en ${E(langName(S.tgt))}…" ${st.busy?"disabled":""}></textarea><button class="ac-btn" type="submit" ${st.busy?"disabled":""}>➤</button></form>
@@ -195,7 +197,7 @@
     else if(a==="savekey"){const k=(root.querySelector("#acKey").value||"").trim();if(!/^sk-ant-/.test(k)){alert("Une clé Anthropic commence par « sk-ant- ».");return}setKey(k);st.settings=false;draw();if(!st.msgs.length)ask()}
     else if(a==="delkey"){setKey("");draw()}
     else if(a==="reset"){if(st.busy)return;if(st.mission)st.mission.done=false;st.msgs=[];st.err="";draw();ask()}
-    else if(a==="scen"){if(st.busy)return;st.scen=b.dataset.k;st.msgs=[];st.err="";draw();ask()}
+    else if(a==="scen"){if(st.busy)return;st.persona=null;st.scen=b.dataset.k;st.msgs=[];st.err="";draw();ask()}
     else if(a==="say"){const m=st.msgs[+b.dataset.k];if(m)speakReply(m.content)}
     else if(a==="mic")listen();
   },true);

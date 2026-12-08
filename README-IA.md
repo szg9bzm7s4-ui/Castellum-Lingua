@@ -51,3 +51,9 @@ Si Claude refuse un message pour des raisons de sécurité, la requête est auto
 - Ne mets **jamais** la clé Anthropic dans `index.html`, `config.js` ou le dépôt Git. Elle ne vit que dans les secrets Supabase.
 - La clé secrète Supabase (`sb_secret_…`) partagée plus tôt doit être révoquée (Project Settings → API Keys) si ce n'est pas déjà fait.
 - La clé publique (`sb_publishable_…`) de `config.js` peut rester publique : c'est prévu.
+
+## Parler avec les personnages de l'histoire
+
+Depuis la carte « Ton histoire » (page Apprendre) ou en bas d'un épisode, « 💬 Parle avec les personnages » ouvre la même conversation, mais l'IA joue Léa, Karim, Clara, le grand-père, Inès, Tomás ou Nora. Chaque personnage connaît ce qu'il a vécu dans l'histoire jusqu'au niveau de l'apprenant, et rien de plus.
+
+Les descriptions des personnages sont à deux endroits, à garder identiques : `app/62m-personnages.js` (connexions « Claude » et « clé personnelle ») et `supabase/functions/castellum-chat/index.ts` (serveur). **Après une modification, redéploie la fonction** (`npx supabase functions deploy castellum-chat`). Tant qu'elle n'est pas redéployée, le personnage est quand même annoncé dans le premier message, et la conversation fonctionne, de façon un peu moins fidèle.
