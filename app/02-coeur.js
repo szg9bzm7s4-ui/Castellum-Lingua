@@ -7038,6 +7038,14 @@ grade=function(ok,extra){const heartsBefore=S.hearts;const st=LX?.steps?.[LX.i];
 
 /* ---------- 2. UNITÉS AVEC DU CARACTÈRE ---------- */
 const CITY={fr:"Paris",it:"Naples",es:"Madrid",pt:"Lisbonne",en:"Londres",de:"Berlin",nl:"Amsterdam",ary:"Casablanca",ro:"Bucarest","ro-MD":"Chișinău",ca:"Barcelone",nap:"Naples",scn:"Palerme",lmo:"Milan",pms:"Turin",ht:"Port-au-Prince",arq:"Alger",aeb:"Tunis",arz:"Le Caire",ajp:"Bethléem",ar:"Amman",zgh:"Agadir",kab:"Tizi Ouzou","ber-tn":"Djerba",lb:"Luxembourg",af:"Le Cap",sv:"Stockholm",da:"Copenhague",no:"Oslo",yi:"Anvers",ru:"Moscou",uk:"Kyiv",be:"Minsk",sr:"Belgrade",hr:"Zagreb",bg:"Sofia",sl:"Ljubljana",sk:"Bratislava",lt:"Vilnius",ga:"Galway",gd:"Inverness",cy:"Cardiff",br:"Quimper",la:"Rome",grc:"Athènes",arc:"Babylone",egy:"Thèbes",sux:"Ur",akk:"Babylone",zh:"Pékin",ja:"Tokyo",ko:"Séoul",vi:"Hanoï",hi:"Delhi",bn:"Dacca",fa:"Téhéran",el:"Athènes",tr:"Istanbul",sq:"Tirana",hu:"Budapest",fi:"Helsinki",he:"Tel Aviv",wo:"Dakar"};
+/* Une ville différente à chaque niveau pour les 8 langues principales (avant : la même ville du A1 au C2). */
+const CITY_LV={fr:["Paris","Lyon","Marseille","Bordeaux","Bruxelles","Montréal"],it:["Rome","Florence","Bologne","Milan","Venise","Palerme"],
+ es:["Madrid","Séville","Mexico","Buenos Aires","Barcelone","Bogota"],pt:["Lisbonne","Porto","Coimbra","Braga","Faro","Funchal"],
+ en:["Londres","Manchester","Édimbourg","Dublin","New York","Sydney"],de:["Berlin","Munich","Hambourg","Vienne","Cologne","Zurich"],
+ nl:["Amsterdam","Rotterdam","Utrecht","Gand","La Haye","Anvers"],ary:["Casablanca","Marrakech","Fès","Tanger","Rabat","Essaouira"]};
+const CITY_LVI=["A1","A2","B1","B2","C1","C2"];
+Object.keys(CITY_LV).forEach(k=>Object.defineProperty(CITY,k,{enumerable:true,configurable:true,
+  get(){let i=-1;try{i=CITY_LVI.indexOf(S.level)}catch(e){}return CITY_LV[k][i<0?0:i]}}));
 const FLAVOR={
  "Salutations":"Premiers mots à {V}","Se présenter":"Nouveau venu à {V}","Les nombres":"Compter au marché de {V}","La famille":"Dîner de famille à {V}",
  "Au café":"Au café à {V}","En ville":"Perdu dans {V}","Le temps":"Rendez-vous à {V}","Couleurs & adjectifs":"Balade dans les rues de {V}",
@@ -7055,7 +7063,8 @@ const FLAVOR={
 };
 const EMOJI=[["café","☕"],["foot","⚽"],["stade","⚽"],["supporter","📣"],["match","⚽"],["famille","👨‍👩‍👧"],["nombre","🔢"],["ville","🏙️"],["salut","👋"],["présent","🙋"],["temps","🕐"],["couleur","🎨"],["quotidien","☀️"],["maison","🏠"],["chez moi","🏠"],["aime","❤️"],["magasin","🛍️"],["marché","🧺"],["familier","😎"],["argot","😎"],["jeune","🧢"],["école","🎒"],["animal","🐶"],["corps","💪"],["journée","📅"],["courses","🛒"],["médecin","🩺"],["santé","🩺"],["téléphone","📱"],["projet","🗓️"],["logement","🔑"],["sortir","🌃"],["fête","🎉"],["réseau","📲"],["météo","🌦️"],["cuisine","🍳"],["restaurant","🍝"],["hôtel","🏨"],["transport","🚇"],["tradition","🎁"],["avis","💬"],["travail","💼"],["emploi","💼"],["voyage","✈️"],["avion","✈️"],["souvenir","📸"],["si j'étais","🤔"],["société","🌍"],["écolog","🌱"],["émotion","🥹"],["conflit","🤝"],["amour","💘"],["amitié","🤗"],["sport","🏅"],["technolog","💻"],["cinéma","🎬"],["débat","🗣️"],["actualité","📰"],["négoci","🤝"],["vendre","🤝"],["culture","🎭"],["science","🔬"],["démarche","📋"],["influence","📲"],["argent","💶"],["éducation","🎓"],["idiom","🧩"],["registre","🎩"],["argument","⚖️"],["économie","📈"],["diriger","🧭"],["métaphore","🌈"],["juridique","⚖️"],["diplomat","🕊️"],["doute","🤔"],["rue","🛹"],["réplique","⚡"],["sentiment","💭"],["média","📰"],["art","🖼️"],["proverbe","📜"],["humour","😂"],["littérature","📚"],["natif","🏆"],["juron","🤬"],["imagée","🦄"],["texto","💬"],["piège","🪤"],["faux amis","🪤"],["éloquence","🎤"],["rhétorique","🎤"],["politesse","🎩"],["régional","🗺️"],["jeux de mots","🃏"]];
 function unitEmoji(U){const n=U.n.toLowerCase();const f=EMOJI.find(([k])=>n.includes(k));return f?f[1]:"🏰"}
-function unitTitle(U){const tpl=FLAVOR[U.n];const city=CITY[S.tgt];if(!tpl||!city)return tr(U.n);return tr(tpl).replace("{V}",tr(city))}
+function unitTitle(U){const tpl=FLAVOR[U.n];const city=CITY[S.tgt];if(!tpl||!city)return tr(U.n);const t=tr(tpl).replace("{V}",tr(city));
+  return S.src==="fr"?t.replace(/\bde (?=[AEÉIOU])/g,"d'").replace(/\bà Le /g,"au "):t}
 
 /* ---------- 3. CONTENU PAR LANGUE ---------- */
 const covCache={};

@@ -5,7 +5,7 @@
    Si la langue change en cours de route, castellumLoadI18n la charge puis réaffiche la page.
    L'empreinte V de chaque fichier est mise à jour par scripts/version.py. */
 (function(){
-  var V={"ary":"9c518372","de":"6c615120","en":"c2fa94bb","es":"0c1256eb","gloses":"89e2575d","it":"451f4a22","nl":"0038005d","pt":"565e1f2c"};
+  var V={"ary":"9c518372","de":"0dd5e17d","en":"a8dfb681","es":"eef8c425","gloses":"89e2575d","it":"325d0e68","nl":"89dfef71","pt":"8b6451fd"};
   window.I18N=window.I18N||{};
   var done={};
   function url(l){return "data/i18n/"+l+".js?v="+V[l]}
