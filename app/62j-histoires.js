@@ -17,6 +17,8 @@
   function load(lv){if(!AVAIL.includes(lv))return Promise.resolve(null);if(ST[lv])return Promise.resolve(ST[lv]);if(loading[lv])return loading[lv];
     loading[lv]=new Promise(res=>{const s=document.createElement("script");s.src="data/histoires/"+lv.toLowerCase()+".js?v="+HV[lv];s.onload=()=>res(ST[lv]||null);s.onerror=()=>{delete loading[lv];res(null)};document.head.appendChild(s)});return loading[lv]}
   const ok=()=>COLS.includes(S.tgt)&&S.tgt!=="la";
+  /* accès pour le fil de la saison (app/62l-saison.js) */
+  window.CastellumStories={load,get:lv=>ST[lv],ok:()=>ok(),COLS};
   const col=l=>{const i=COLS.indexOf(l);return i<0?0:i};
   const warm=()=>{if(ok())load(S.level)};
   if("requestIdleCallback" in window)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,1500);
