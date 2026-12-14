@@ -37,8 +37,9 @@
     const U=UN[cu];if(!U)return "";const it=(typeof setData==="function"&&setData(U.id))||[];
     const chips=it.filter(x=>x&&x.t).slice(0,2).map(x=>`<span class="vl-chip" lang="${S.tgt}" data-noi18n="1">${E(x.t)}</span>`).join("");
     const st=stepsOf(cu);
-    return `<section class="vl-next"><span class="vl-eyebrow">Prochain lieu</span><h2 data-noi18n="1">${E(unitTitle(U))}</h2>
-      <p class="vl-muted">${E(tr(U.d||""))}</p>${chips?`<div class="vl-chips">${chips}</div>`:""}
+    const nm=tr(U.n),sc=unitTitle(U);
+    return `<section class="vl-next"><span class="vl-eyebrow">Prochain lieu</span><h2 data-noi18n="1">${E(nm)}</h2>
+      ${sc&&sc!==nm?`<p class="vl-scene" data-noi18n="1">🎬 ${E(sc)}</p>`:`<p class="vl-muted">${E(tr(U.d||""))}</p>`}${chips?`<div class="vl-chips">${chips}</div>`:""}
       <button class="vl-btn vl-playbig" data-vgo="${cu}"><span aria-hidden="true">▶</span> ${tr(st.n?"Continuer":"Jouer")}</button>
       <div class="vl-row"><span class="vl-muted">${st.n} / ${st.t} étapes</span><button class="vl-link" data-vplace="${cu}">${tr("Voir le lieu et la scène")}</button></div></section>`}
   function passHTML(UN){
