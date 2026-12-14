@@ -49,6 +49,11 @@
   try{const st=document.createElement("style");st.id="castellum-grec-css";
     st.textContent='[lang="grc"],[lang="grc"] *,:is(h1,h2,h3,h4,b,strong,small):has(> [lang="grc"]){text-transform:none!important}';
     document.head.appendChild(st)}catch(e){}
+  // Titres stylés en majuscules hors des balises lang : on repère le texte grec et on garde sa casse
+  try{const GR=/[\u0370-\u03ff\u1f00-\u1fff]/;let pend=0;
+    const fix=()=>{pend=0;if(typeof S==="undefined"||S.tgt!=="grc")return;
+      document.querySelectorAll("h1,h2,h3,h4,button b,button strong,.vl-eyebrow,.sn-eyebrow").forEach(el=>{if(GR.test(el.textContent)&&el.style.textTransform!=="none")el.style.textTransform="none"})};
+    new MutationObserver(()=>{if(!pend){pend=1;requestAnimationFrame(fix)}}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 
   const byLv={};
   Object.keys(P).forEach(lv=>{byLv[lv]=[];(P[lv]||[]).forEach((U,k)=>{
