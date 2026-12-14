@@ -10,7 +10,7 @@
   const CS=window.CastellumStories;if(!CS||typeof pathView!=="function")return;
   const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const T=t=>{try{return tr(t)}catch(e){return t}};
-  const col=l=>{const i=CS.COLS.indexOf(l);return i<0?0:i};
+  const col=l=>{if(CS.col)return CS.col(l);const i=CS.COLS.indexOf(l);return i<0?0:i};
   const tg=v=>v[col(S.tgt)],sc=v=>v[col(S.src)]||v[0];
   const H=()=>{S.hist=S.hist||{};S.hist.read=S.hist.read||{};S.hist.quiz=S.hist.quiz||{};return S.hist};
   const key=(lv,id)=>S.tgt+":"+lv+":"+id;

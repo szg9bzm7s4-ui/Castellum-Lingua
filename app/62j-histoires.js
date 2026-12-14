@@ -11,20 +11,26 @@
   const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const COLS=["fr","it","es","pt","en","de","nl","ary"];
   /* empreinte de chaque fichier d'histoires, tenue à jour par scripts/version.py */
-  var HV={"A1":"5c4e5d4f","A2":"a6c61ad9","B1":"2dce0566","B2":"6c6b4022","C1":"136f6324","C2":"7fd52e50"};const AVAIL=Object.keys(HV);
+  var HV={"A1":"5c4e5d4f","A2":"a6c61ad9","B1":"2dce0566","B2":"6c6b4022","C1":"136f6324","C2":"7fd52e50","GRC":"40e6547b","LA":"45cd9828"};const AVAIL=Object.keys(HV);
   const ST={},loading={};
   window.__castellumStories=function(lv,d){ST[lv]=d};
-  function load(lv){if(!AVAIL.includes(lv))return Promise.resolve(null);if(ST[lv])return Promise.resolve(ST[lv]);if(loading[lv])return loading[lv];
+  /* latin et grec ancien : un seul fichier par langue (data/histoires/la.js, grc.js), tous niveaux ; texte cible en position 9 */
+  const ANC=["la","grc"];const anc=()=>{try{return ANC.includes(S.tgt)}catch(e){return false}};
+  const K=lv=>anc()?S.tgt+"-"+lv:lv;
+  window.__castellumStoriesAnc=function(tg,lvs){for(const lv in lvs)ST[tg+"-"+lv]=lvs[lv]};
+  function load(lv){if(anc()){const tg=S.tgt,k=tg+"-"+lv,h=HV[tg.toUpperCase()];if(!h)return Promise.resolve(null);if(ST[k]||loading[tg])return (loading[tg]||Promise.resolve()).then(()=>ST[k]||null);
+      loading[tg]=new Promise(res=>{const s=document.createElement("script");s.src="data/histoires/"+tg+".js?v="+h;s.onload=()=>res();s.onerror=()=>{delete loading[tg];res()};document.head.appendChild(s)});return loading[tg].then(()=>ST[k]||null)}
+    if(!AVAIL.includes(lv))return Promise.resolve(null);if(ST[lv])return Promise.resolve(ST[lv]);if(loading[lv])return loading[lv];
     loading[lv]=new Promise(res=>{const s=document.createElement("script");s.src="data/histoires/"+lv.toLowerCase()+".js?v="+HV[lv];s.onload=()=>res(ST[lv]||null);s.onerror=()=>{delete loading[lv];res(null)};document.head.appendChild(s)});return loading[lv]}
-  const ok=()=>COLS.includes(S.tgt)&&S.tgt!=="la";
+  const ok=()=>COLS.includes(S.tgt)||anc();
   /* accès pour le fil de la saison (app/62l-saison.js) */
-  window.CastellumStories={load,get:lv=>ST[lv],ok:()=>ok(),COLS};
-  const col=l=>{const i=COLS.indexOf(l);return i<0?0:i};
+  window.CastellumStories={load,get:lv=>ST[K(lv)],ok:()=>ok(),COLS,col:l=>col(l)};
+  const col=l=>{if(ANC.includes(l))return 9;const i=COLS.indexOf(l);return i<0?0:i};
   const warm=()=>{if(ok())load(S.level)};
   if("requestIdleCallback" in window)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,1500);
 
   let CTX_U=null,IN_LESSON=false,MODE_ST=false;
-  function epOf(lv,u){const d=ST[lv];if(!d)return null;const U=(lvUnits(lv)||[])[u];return U&&d.eps[U.id]?{d,ep:d.eps[U.id],n:u+1}:null}
+  function epOf(lv,u){const d=ST[K(lv)];if(!d)return null;const U=(lvUnits(lv)||[])[u];return U&&d.eps[U.id]?{d,ep:d.eps[U.id],n:u+1}:null}
   function steps(x,qs){const ti=col(S.tgt),si=col(S.src);const pick=v=>v[ti],src=v=>v[si]||v[0];
     const lines=x.ep.l.map(v=>({t:pick(v),s:src(v)}));
     return qs.map(q=>{const isTrue=q[8]===1;const V=T("Vrai"),F=T("Faux");
@@ -35,8 +41,8 @@
   const oldStory=storySteps;
   storySteps=function(items,n){
     try{if(ok()){
-      if(CTX_U!=null&&ST[S.level]){const x=epOf(S.level,CTX_U);if(x)return steps(x,n>=x.ep.q.length?x.ep.q:shuf(x.ep.q).slice(0,n))}
-      if(CTX_U==null){const lv=ST[S.level]?S.level:(ST.A1?"A1":null);
+      if(CTX_U!=null&&ST[K(S.level)]){const x=epOf(S.level,CTX_U);if(x)return steps(x,n>=x.ep.q.length?x.ep.q:shuf(x.ep.q).slice(0,n))}
+      if(CTX_U==null){const lv=ST[K(S.level)]?S.level:(ST[K("A1")]?"A1":null);
         if(lv){let us=lv===S.level?started(lv):[];if(!us.length)us=[0,1,2];const out=[];
           for(const u of shuf(us)){if(out.length>=n)break;const x=epOf(lv,u);if(!x)continue;out.push(...steps(x,x.ep.q).slice(0,n-out.length))}
           if(out.length)return out}}}}catch(e){console.warn("histoires",e)}
@@ -47,7 +53,7 @@
   if(typeof buildLesson==="function"){const pb=buildLesson;buildLesson=function(u){const a=CTX_U,b=IN_LESSON;CTX_U=u;IN_LESSON=true;try{return pb.apply(this,arguments)}finally{CTX_U=a;IN_LESSON=b}}}
   if(typeof startSpecial==="function"){const ps=startSpecial;startSpecial=async function(u){if(ok())await load(S.level);const a=CTX_U;CTX_U=u;try{return await ps.apply(this,arguments)}finally{CTX_U=a}}}
   if(typeof startMode==="function"){const pm=startMode;startMode=async function(mode){
-    if((mode==="story"||mode==="review")&&ok()){await load(S.level);if(mode==="story"&&!ST[S.level])await load("A1")}
+    if((mode==="story"||mode==="review")&&ok()){await load(S.level);if(mode==="story"&&!ST[K(S.level)])await load("A1")}
     MODE_ST=mode==="story";try{return await pm.apply(this,arguments)}finally{MODE_ST=false}}}
 
   const ps=stepHTML;

@@ -45,6 +45,10 @@
   window.castellumGrcTranslit=translit;
   // Voix : le grec ancien est lu par une voix grecque moderne (prononciation moderne, faute de mieux)
   try{if(typeof L!=="undefined"&&L.grc&&!L.grc.t)L.grc.t="el-GR"}catch(e){}
+  // Les titres en majuscules (CSS) perdent les accents et les esprits du grec : on garde la casse d'origine
+  try{const st=document.createElement("style");st.id="castellum-grec-css";
+    st.textContent='[lang="grc"],[lang="grc"] *,:is(h1,h2,h3,h4,b,strong,small):has(> [lang="grc"]){text-transform:none!important}';
+    document.head.appendChild(st)}catch(e){}
 
   const byLv={};
   Object.keys(P).forEach(lv=>{byLv[lv]=[];(P[lv]||[]).forEach((U,k)=>{
