@@ -23,6 +23,8 @@
     });
   }
   function enhance(){
+    /* lecteur d'histoires : chaque mot du texte se touche aussi (son + sens) */
+    const ht=document.getElementById('hsText');if(ht)ht.querySelectorAll('.hs-line>[lang]').forEach(el=>{if(el.getAttribute('lang')===S.tgt)wrapText(el)});
     const host=document.getElementById('lxStep');if(!host)return;
     host.querySelectorAll('[lang]').forEach(el=>{
       if(el.getAttribute('lang')!==S.tgt)return;

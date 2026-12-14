@@ -10,7 +10,9 @@
   // Traductions des bulles latin et grec pour les autres langues de l'interface (it, es, pt, en, de, nl, ary).
   /* GLOSS_TR (gloses traduites, 580 Ko) : data/i18n/gloses.js, chargé seulement si « Je parle » n'est pas le français */
   const GL_COLS=['it','es','pt','en','de','nl','ary'];
-  const glTr=(lang,form,fr)=>{if(S.src==='fr')return fr;const c=GL_COLS.indexOf(S.src);if(c<0)return '';const G=window.GLOSS_TR;const r=G&&G[lang]&&G[lang][form];return r?r[c]:''};
+  /* glossaire complémentaire (data/glossaire-anciens.js) : on l'ajoute sans écraser le glossaire de base */
+  try{const gp=window.__GRC_GLOSS_PLUS||{},lp=window.__LA_GLOSS_PLUS||{};for(const k in gp)if(!(k in GRC_GLOSS))GRC_GLOSS[k]=gp[k];for(const k in lp)if(!(k in LA_GLOSS))LA_GLOSS[k]=lp[k]}catch(e){}
+  const glTr=(lang,form,fr)=>{if(S.src==='fr')return fr;const c=GL_COLS.indexOf(S.src);const G=window.GLOSS_TR;const r=c>=0&&G&&G[lang]&&G[lang][form];if(r&&r[c])return r[c];const en=window.__ANC_GLOSS_EN;return en&&en[lang]&&en[lang][form]||''};
   let GK=null;const grcGloss=w=>{if(!GK){GK=new Map();for(const [k,v] of Object.entries(GRC_GLOSS))GK.set(key(k),[k,v])}const r=GK.get(key(w));return r?glTr('grc',r[0],r[1]):''};
   let LK=null;const laGloss=w=>{if(!LK){LK=new Map();for(const [k,v] of Object.entries(LA_GLOSS))LK.set(key(k),[k,v])}const r=LK.get(key(w));if(!r)return null;const g=glTr('la',r[0],r[1][1]);return g?[r[1][0],g]:null};
   const TGT_ART=new Set(['ο','η','το','οι','αι','τα','τον','την','του','τησ','των','τοισ','ταισ','τουσ','τασ','τω','τη','le','la','les','l','un','une','il','lo','gli','i','el','los','las','o','os','as','um','uma','der','die','das','den','dem','ein','eine','het','een','de','the','a','an','al','ال']);
@@ -93,7 +95,7 @@
   }
   let pend=false;new MutationObserver(()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;try{wrapSource()}catch(e){}})}).observe(document.body,{childList:true,subtree:true});
   window.addEventListener('click',e=>{
-    const w=e.target.closest&&e.target.closest('#lxStep .wtap');
+    const w=e.target.closest&&e.target.closest('#lxStep .wtap,#hsText .wtap');
     if(w){try{tipTarget(w)}catch(err){console.warn(err)}return}
     const s=e.target.closest&&e.target.closest('#lxStep .wsrc');
     if(s){e.preventDefault();try{tipSource(s)}catch(err){console.warn(err)}return}
