@@ -11,7 +11,7 @@
   const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const COLS=["fr","it","es","pt","en","de","nl","ary"];
   /* empreinte de chaque fichier d'histoires, tenue à jour par scripts/version.py */
-  var HV={"A1":"5c4e5d4f","A2":"a6c61ad9","B1":"2dce0566","B2":"6c6b4022","C1":"136f6324","C2":"7fd52e50","GRC":"40e6547b","LA":"45cd9828"};const AVAIL=Object.keys(HV);
+  var HV={"A1":"5c4e5d4f","A2":"a6c61ad9","B1":"2dce0566","B2":"6c6b4022","C1":"136f6324","C2":"7fd52e50","GRC":"669bf1e2","LA":"4192ad7a"};const AVAIL=Object.keys(HV);
   const ST={},loading={};
   window.__castellumStories=function(lv,d){ST[lv]=d};
   /* latin et grec ancien : un seul fichier par langue (data/histoires/la.js, grc.js), tous niveaux ; texte cible en position 9 */
@@ -30,7 +30,7 @@
   if("requestIdleCallback" in window)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,1500);
 
   let CTX_U=null,IN_LESSON=false,MODE_ST=false;
-  function epOf(lv,u){const d=ST[K(lv)];if(!d)return null;const U=(lvUnits(lv)||[])[u];return U&&d.eps[U.id]?{d,ep:d.eps[U.id],n:u+1}:null}
+  function epOf(lv,u){const d=ST[K(lv)];if(!d)return null;const UN=lvUnits(lv)||[],U=UN[u];return U&&d.eps[U.id]?{d,ep:d.eps[U.id],n:UN.slice(0,u+1).filter(x=>d.eps[x.id]).length}:null}
   function steps(x,qs){const ti=col(S.tgt),si=col(S.src);const pick=v=>v[ti],src=v=>v[si]||v[0];
     const lines=x.ep.l.map(v=>({t:pick(v),s:src(v)}));
     return qs.map(q=>{const isTrue=q[8]===1;const V=T("Vrai"),F=T("Faux");

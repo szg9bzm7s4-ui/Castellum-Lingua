@@ -1,4 +1,5 @@
 /* Latin : lieux ajoutés au parcours de app/48-latin.js (données : data/latin/plus.js, window.__LA_PLUS).
+   A1-A2 : le corps, les animaux, le repas, l'école, la nature, les questions ; le marché, le voyage, l'armée, le cirque, les sentiments, les comparatifs.
    B2 : déponents, irréguliers, gérondif, subordonnées, interrogation indirecte, style indirect.
    C1 : métrique, rhétorique, latin d'Église et médiéval, latin vivant, inscriptions.
    C2 : Horace (Odes I, 11), Sénèque (Lettres, 1, 1), Ovide (Métamorphoses I, 1-7).

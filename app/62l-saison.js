@@ -16,7 +16,7 @@
   const key=(lv,id)=>S.tgt+":"+lv+":"+id;
 
   function season(lv){lv=lv||S.level;const d=CS.get(lv);if(!d)return null;let UN=[];try{UN=lvUnits(lv)||[]}catch(e){}
-    const eps=UN.map((U,u)=>d.eps[U.id]?{u,U,lv,ep:d.eps[U.id],n:u+1}:null).filter(Boolean);
+    const eps=UN.map((U,u)=>d.eps[U.id]?{u,U,lv,ep:d.eps[U.id]}:null).filter(Boolean);eps.forEach((x,k)=>x.n=k+1);
     eps.forEach(x=>{let open=false;try{for(let l=0;l<4&&!open;l++)if(S.done[nodeKey(x.u,l,lv)])open=true}catch(e){}x.open=open;x.read=!!H().read[key(lv,x.U.id)]});
     return {d,lv,eps}}
   function placeName(U){try{return T(U.n||"")}catch(e){return U.n||""}}
