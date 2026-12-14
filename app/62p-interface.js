@@ -26,7 +26,8 @@ h1[lang],h2[lang],h3[lang],h1 [lang],h2 [lang],h3 [lang],.btn [lang],[lang].btn{
 .lx-inner>.tip p{font-size:.86rem;line-height:1.35;margin:0}
 .lx-inner>.tip p b{font-size:.7rem}
 /* 6. bouton principal des leçons */
-.lx-foot:not(.bad) .btn:not([disabled]){color:#fff!important;font-size:1.15rem;letter-spacing:.02em;min-height:56px}
+.lx-foot:not(.bad) .btn{font-size:1.1rem;min-height:54px}
+.lx-foot:not(.bad) .btn:not(.ghost):not(.good):not(.gold):not([disabled]){color:#fff!important}
 /* 7-9. accueil */
 @media (max-width:600px){
   .w-brand{flex-direction:column;text-align:center;gap:10px}
