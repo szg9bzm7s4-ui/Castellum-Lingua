@@ -43,6 +43,8 @@
     return out.join("").normalize("NFC").replace(/;/g,"?").replace(/·/g,";");
   }
   window.castellumGrcTranslit=translit;
+  // Voix : le grec ancien est lu par une voix grecque moderne (prononciation moderne, faute de mieux)
+  try{if(typeof L!=="undefined"&&L.grc&&!L.grc.t)L.grc.t="el-GR"}catch(e){}
 
   const byLv={};
   Object.keys(P).forEach(lv=>{byLv[lv]=[];(P[lv]||[]).forEach((U,k)=>{
