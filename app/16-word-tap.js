@@ -8,13 +8,16 @@
       if(n.parentElement.closest('.wtap,.blank,button,textarea,input,kbd,.say'))return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT}});
     const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+    /* bloc qui mêle un autre alphabet (grec, cyrillique…) et sa translittération : seuls les mots de l'autre alphabet se touchent */
+    const mixed=/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(el.textContent||'');
+    const LATN=/^[\p{Script=Latin}\p{M}'’-]+$/u;
     nodes.forEach(n=>{
       const frag=document.createDocumentFragment();let par=0;
       n.nodeValue.split(/(\s+)/).forEach(tok=>{
         if(!tok)return;
         const core=tok.replace(PUNCT,'');
         const inPar=par>0||tok.startsWith('(')||(tok.endsWith(')')&&!tok.includes('('));par+=(tok.match(/\(/g)||[]).length-(tok.match(/\)/g)||[]).length;if(par<0)par=0;
-        if(/^\s+$/.test(tok)||!core||core==='___'||inPar){frag.appendChild(document.createTextNode(tok));return}
+        if(/^\s+$/.test(tok)||!core||core==='___'||inPar||(mixed&&LATN.test(core))){frag.appendChild(document.createTextNode(tok));return}
         const sp=document.createElement('span');sp.className='wtap';sp.setAttribute('data-word-say',core);sp.textContent=tok;
         sp.setAttribute('role','button');sp.setAttribute('aria-label','Écouter « '+core+' »');
         frag.appendChild(sp);
