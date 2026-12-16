@@ -17,7 +17,7 @@
         if(!tok)return;
         const core=tok.replace(PUNCT,'');
         const inPar=par>0||tok.startsWith('(')||(tok.endsWith(')')&&!tok.includes('('));par+=(tok.match(/\(/g)||[]).length-(tok.match(/\)/g)||[]).length;if(par<0)par=0;
-        if(/^\s+$/.test(tok)||!core||core==='___'||inPar||(mixed&&LATN.test(core))){frag.appendChild(document.createTextNode(tok));return}
+        if(/^\s+$/.test(tok)||!core||core==='___'||inPar||!/[\p{L}\p{N}]/u.test(core)||(mixed&&LATN.test(core))){frag.appendChild(document.createTextNode(tok));return}
         const sp=document.createElement('span');sp.className='wtap';sp.setAttribute('data-word-say',core);sp.textContent=tok;
         sp.setAttribute('role','button');sp.setAttribute('aria-label','Écouter « '+core+' »');
         frag.appendChild(sp);
