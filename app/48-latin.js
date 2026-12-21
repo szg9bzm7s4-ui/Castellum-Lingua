@@ -35,8 +35,11 @@
   try{const r0=render;render=function(){const out=r0.apply(this,arguments);laUiEnsure();return out}}catch(e){}
   laUiEnsure();
   try{const look=i18nLook;i18nLook=function(t,d){
-    if(typeof S!=="undefined"&&S.tgt==="la"&&typeof I18N!=="undefined"){const T=LA_TR[S.src];if(T&&d===I18N[S.src]){const r=look(t,T);if(r!=null)return r}}
-    return look(t,d)}}catch(e){}
+    if(typeof S!=="undefined"&&S.tgt==="la"&&typeof I18N!=="undefined"){const T=LA_TR[S.src];if(T&&d===I18N[S.src]){if(T[t]!=null)return T[t];if(d[t]!=null)return d[t];/* une traduction exacte passe avant les modèles (« {Q} »…) */const r=look(t,T);if(r!=null)return r}}
+    let r=look(t,d);
+    /* « Auteurs VI · … » (chiffre romain du parcours) : on reprend la traduction de « Auteurs 6 · … » */
+    if(r==null){const m=/^(\S+) (I|II|III|IV|V|VI) · (.+)$/.exec(t);if(m){const n=["I","II","III","IV","V","VI"].indexOf(m[2])+1;const r2=look(m[1]+" "+n+" · "+m[3],d);if(r2!=null)return r2.replace(new RegExp("(^\\S+) "+n+" · "),"$1 "+m[2]+" · ")}}
+    return r}}catch(e){}
   // Les mots latins des textes et les citations en grand ne se traduisent jamais (« non » restait sinon « no »).
   try{const skip=i18nSkip;i18nSkip=function(el){try{if(typeof S!=="undefined"&&S.tgt==="la"&&el&&el.closest&&el.closest(".lw-w,.lw-big"))return true}catch(e){}return skip(el)}}catch(e){}
   window.CastellumLatinPath={byLv,count:UNITS.length};
