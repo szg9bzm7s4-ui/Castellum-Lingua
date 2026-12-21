@@ -5196,7 +5196,7 @@ const Cloud = {
     if (/already registered/i.test(msg)) return map.user_already_exists;
     if (/Email not confirmed/i.test(msg)) return map.email_not_confirmed;
     if (/Password should be/i.test(msg)) return map.weak_password;
-    if (/Failed to fetch|NetworkError|network/i.test(msg)) return 'Pas de connexion internet. Ta progression est gardée sur cet appareil et sera envoyée plus tard.';
+    if (/Failed to fetch|NetworkError|network|Load failed/i.test(msg)) return (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'Pas de connexion internet. Ta progression est gardée sur cet appareil et sera envoyée plus tard.' : "Le serveur des comptes ne répond pas pour l'instant. Ta progression est gardée sur cet appareil ; réessaie dans quelques minutes.";
     return msg || 'Une erreur est survenue.';
   }
 };
