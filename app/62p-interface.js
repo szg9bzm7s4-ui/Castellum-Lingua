@@ -55,6 +55,19 @@ h1[lang],h2[lang],h3[lang],h1 [lang],h2 [lang],h3 [lang],.btn [lang],[lang].btn{
   .sn-card:not(.new) .sn-p,.sn-card:not(.new) .sn-bar{display:none}
   .sn-go,.sn-ghost{min-height:44px!important}
 }
+/* 12. messages : centrés sans transformation (l'animation d'apparition annulait le centrage) */
+.toast{left:16px!important;right:16px!important;margin-inline:auto;width:fit-content;transform:none!important}
+/* 13. boutons rouges : texte blanc partout (spécificité nulle : les fonds jaunes ou verts gardent leur texte foncé) */
+:where(.btn:not(.ghost):not(.good):not(.gold):not([disabled])){color:#fff!important}
+/* 14. questions : le texte s'équilibre sur les lignes */
+.q-title{text-wrap:balance}
+/* 15. mots à toucher : pointillé gris discret au lieu d'un rouge qui ressemble à une faute */
+.wtap{border-bottom:2px dotted color-mix(in srgb,var(--ink,#111) 28%,transparent)!important}
+/* 16. grammaire : les six niveaux sur une ligne */
+.seg.lvchips{flex-wrap:nowrap!important;gap:6px!important}
+.seg.lvchips button{flex:1 1 0;min-width:0;padding:8px 0!important;text-align:center}
+/* 17. connexion Apple pas encore prête : on ne montre pas de bouton grisé */
+[data-cloud="apple"][disabled]{display:none!important}
 /* 11. compte : petite icône */
 .topbar .acc-chip.guest.ic{padding:5px 8px!important;display:inline-flex;align-items:center;justify-content:center}
 .topbar .acc-chip.guest.ic svg{width:20px;height:20px}

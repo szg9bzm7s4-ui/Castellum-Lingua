@@ -6159,7 +6159,7 @@ function dictIndex(from,to){
   [...HANDSETS,...THEMES].forEach(set=>{if(set.only&&from!==set.only.tgt&&to!==set.only.tgt)return;set.items.forEach((row,i)=>add(cellFor(set,row,i,from),cellFor(set,row,i,to),set.n,set.lv))});
   GEN.forEach(set=>{const fw=S.packs[`${from}>${to}>${set.id}`],bw=S.packs[`${to}>${from}>${set.id}`];
     fw?.forEach(x=>add({t:x.s,p:""},{t:x.t,p:x.p},set.n,set.lv));bw?.forEach(x=>add({t:x.t,p:x.p},{t:x.s,p:""},set.n,set.lv))});
-  out.sort((x,y)=>x.sk.localeCompare(y.sk,"fr"));dictCache[key]=out;return out;
+  out.sort((x,y)=>(/\d/.test(x.sk)-/\d/.test(y.sk))||x.sk.localeCompare(y.sk,"fr"));dictCache[key]=out;return out;
 }
 function dictSearch(idx,q){const n=norm(q);if(!n)return idx;
   const sc=e=>{const a=norm(e.a),b=norm(e.b),k=e.sk;
@@ -6178,7 +6178,7 @@ function dictView(){
       <button class="swap-btn" data-act="dswap" aria-label="Inverser les langues">⇄</button>
       <div class="field"><label for="dTo">Vers</label><div class="sel-flag">${flag(dTo,"lg")}<select id="dTo">${langOptions(dTo)}</select></div></div>
     </div>
-    <form id="dForm" class="dict-search"><input class="search" id="dq" placeholder="Chercher un mot ou une expression en ${esc(L[dFrom].n.toLowerCase())} ou en ${esc(L[dTo].n.toLowerCase())}…" value="${esc(dq)}" autocomplete="off"></form>
+    <form id="dForm" class="dict-search"><input class="search" id="dq" placeholder="Chercher un mot…" aria-label="Chercher un mot ou une expression en ${esc(L[dFrom].n.toLowerCase())} ou en ${esc(L[dTo].n.toLowerCase())}" value="${esc(dq)}" autocomplete="off"></form>
     <p class="muted dict-count">${idx.length?`${idx.length} entrées disponibles hors ligne pour ${esc(L[dFrom].n)} → ${esc(L[dTo].n)}.`:`Pas encore d'entrées hors ligne pour cette paire : lance une recherche approfondie, ou ouvre des listes dans ces langues pour les ajouter.`}</p>
   </section>
   <div id="dictResults">${dictResultsHTML()}</div>`;
@@ -6652,7 +6652,7 @@ function stepHTML(st){
       return `<div class="intro">${mascot("happy")}<span class="new-tag">NOUVEAU</span><div class="big" lang="${S.tgt}">${esc(st.it.t)}</div>${st.it.p?`<div class="muted">${esc(st.it.p)}</div>`:""}<div class="src">${esc(st.it.s)}</div>
         <div style="display:flex;gap:10px">${hasV?`<button class="icon-btn" data-say="${esc(st.it.t)}">${SPEAK} Écouter</button>`:""}<button class="icon-btn ${sv?"on":""}" data-lx="savecur">${sv?"★ Enregistré":"☆ Enregistrer"}</button></div></div>`}
     case "mc": return `<div class="q-title">${esc(st.title||"Comment dit-on ceci en "+L[S.tgt].n.toLowerCase()+" ?")}</div><div class="speaker">${mascot()}<div class="bubble">${esc(st.it.s)}</div></div>${optBtns(st.opts,st.alpha?aLang:S.tgt,st.big)}`;
-    case "rev": return `<div class="q-title">${esc(st.title||"Que veut dire cette phrase ?")}</div><div class="speaker">${mascot()}<div class="bubble"><span lang="${st.alpha?aLang:S.tgt}" class="${st.big?"bigglyph":""}">${esc(st.it.t)}</span>${st.alpha?"":sayBtn(st.it.t)}</div></div>${st.it.p?`<p class="muted">${esc(st.it.p)}</p>`:""}${optBtns(st.opts,S.src)}`;
+    case "rev": return `<div class="q-title">${esc(st.title||(/\s/.test(((st.it&&st.it.t)||"").trim())?"Que veut dire cette phrase ?":"Que veut dire ce mot ?"))}</div><div class="speaker">${mascot()}<div class="bubble"><span lang="${st.alpha?aLang:S.tgt}" class="${st.big?"bigglyph":""}">${esc(st.it.t)}</span>${st.alpha?"":sayBtn(st.it.t)}</div></div>${st.it.p?`<p class="muted">${esc(st.it.p)}</p>`:""}${optBtns(st.opts,S.src)}`;
     case "listen": return `<div class="q-title">Touche ce que tu entends</div><div class="listen-btns"><button class="listen-big" data-say="${esc(st.it.t)}" aria-label="Écouter">${SPEAK}</button><button class="listen-big slow" data-sayslow="${esc(st.it.t)}" aria-label="Écouter lentement">🐢</button></div>${optBtns(st.opts,S.tgt)}`;
     case "tf": return `<div class="q-title">Vrai ou faux ?</div><div class="speaker">${mascot()}<div class="bubble"><span lang="${S.tgt}"><b>${esc(st.it.t)}</b></span>${sayBtn(st.it.t)}<span class="tf-eq">veut dire « ${esc(st.shown)} »</span></div></div>${optBtns(st.opts,"fr")}`;
     case "gap": return `<div class="q-title">${esc(st.title||"Complète la phrase")}</div><div class="speaker">${mascot()}<div class="bubble"><span lang="${st.lang||S.tgt}" class="gapq">${blankQ(st.q,LX.sel!=null?st.opts[LX.sel]:"")}</span></div></div>${st.hint?`<p class="hint-line">${esc(st.hint)}</p>`:""}${optBtns(st.opts,st.lang||S.tgt)}`;
