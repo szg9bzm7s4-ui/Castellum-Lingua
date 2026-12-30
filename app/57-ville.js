@@ -19,9 +19,8 @@
   function placeHTML(U,u,cu,i,n){
     const dn=unitDone(u),isCur=u===cu,locked=u>cu,cls=dn?"done":isCur?"cur":locked?"locked":"open";
     const st=stepsOf(u),dots=LORDER.map(l=>`<i class="${stepDone(u,l)?"on":""}"></i>`).join("");
-    const prevU=locked&&u>0?lvUnits()[u-1]:null;
-    const sub=locked?tr("Termine d'abord « {X} »").replace("{X}",prevU?tr(prevU.n):"…"):tr(U.d||"");
-    const act=dn?`<span class="vl-act ok">✓ ${tr("Refaire")}</span>`:locked?`<span class="vl-act lock" aria-hidden="true">🔒</span>`:`<span class="vl-act go">▶ ${tr(st.n?"Continuer":"Jouer")}</span>`;
+    const sub=tr(U.d||"");
+    const act=dn?`<span class="vl-act ok">✓ ${tr("Refaire")}</span>`:locked?`<span class="vl-act lock" aria-hidden="true">🔒</span>`:(isCur?`<span class="vl-act here">📍 ${tr("Tu es ici")}</span>`:`<span class="vl-act go">▶ ${tr(st.n?"Continuer":"Jouer")}</span>`);
     return `<li class="vl-stop ${cls} ${i%2?"r":"l"}${i===n-1?" last":""}"><button class="vl-stopbtn" data-vpin="${u}" aria-label="${E(unitTitle(U))}"${locked?' aria-disabled="true"':""}>
       <span class="vl-node"><span aria-hidden="true">${unitEmoji(U)}</span>${dn?'<b class="vl-badge" aria-hidden="true">✓</b>':""}</span>
       <span class="vl-info"><b>${E(tr(U.n))}</b><small>${E(sub)}</small>${locked?"":`<span class="vl-dots" aria-label="${st.n} / ${st.t}">${dots}<em>${st.n}/${st.t}</em></span>`}</span>
@@ -77,9 +76,8 @@
       ${test}${nextCard(UN,cu)}<h2 class="vl-trail-h">${tr("Ton chemin dans la ville")}</h2>${mapHTML(UN,cu)}
       ${cp}</div>`};
   /* Château : la progression en tête (chiffres du jour), le reste de la page est le château */
-  function progressHTML(){let st="";try{const d=day(),sk=streak(),goal=S.goal||20;
-      st=`<div class="cs-stats"><div><b>${d.xp||0}</b><span>${tr("XP aujourd'hui")}</span></div><div><b>${sk}</b><span>${tr("jours de série")}</span></div><div><b>${d.lessons||0}</b><span>${tr("leçons aujourd'hui")}</span></div><div><b>${Math.min(100,Math.round((d.xp||0)/goal*100))} %</b><span>${tr("objectif du jour")}</span></div></div>`}catch(e){}
-    return `<section class="cs-progress"><h2 class="cs-h2">${tr("Ma progression")}</h2>${st}<button type="button" class="vl-link cs-more" data-go="profile">${tr("Toutes mes statistiques et réglages")} →</button></section><h2 class="cs-h2">${tr("Mon royaume")}</h2>`}
+  function progressHTML(){
+    return `<section class="cs-progress"><button type="button" class="vl-link cs-more" data-go="profile">${tr("Toutes mes statistiques et réglages")} →</button></section>`}
   /* Vraies scènes : data/scenes/<niveau>.js, un dialogue par lieu en 8 langues, chargé à la demande */
   const SC={},scLoading={},SC_LANGS=["fr","it","es","pt","en","de","nl","ary"];
   window.__castellumScenes=function(lv,d){SC[lv]=d};

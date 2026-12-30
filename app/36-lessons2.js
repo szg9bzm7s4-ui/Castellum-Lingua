@@ -76,8 +76,7 @@
       return `<div class="ls-scene">
         <div class="ls-chap"><span class="ls-pin">📍</span><span>${E(c)}</span>${st.title?` · <b>${E(st.title)}</b>`:''}</div>
         <div class="ls-char"><span class="ls-av" aria-hidden="true">${av}</span><div class="ls-bubble"><b class="ls-name" data-noi18n>${E(n)}</b><div class="ls-say" lang="${S.tgt}" data-noi18n>${E(st.it.t)}${hasV?` <button class="mini-say" data-say="${E(st.it.t)}" aria-label="Écouter">🔊</button>`:''}</div>${st.it.p?`<small class="ls-p" data-noi18n>${E(st.it.p)}</small>`:''}<small class="ls-tr" data-noi18n>${E(st.it.s||'')}</small></div></div>
-        <p class="ls-story">${STORY[st.l]||STORY[0]}</p>
-        <div class="ls-goal">🎯 <span>Ta mission :</span> <b>${E(st.title||'')}</b></div></div>`}
+        <p class="ls-story">${STORY[st.l]||STORY[0]}</p></div>`}
     return prevHTML.apply(this,arguments)};
 
   /* « Pourquoi ? » sous chaque erreur */
