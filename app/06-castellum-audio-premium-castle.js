@@ -96,7 +96,7 @@
      ramené latin et transcription italienne à la même forme sonore (h muet, ae = e, ti + voyelle = zi, cq = q,
      m final avalé, lettres doublées…). */
   try{if(L.la&&!L.la.t)L.la.t='it-IT'}catch(e){}
-  function laKey(t){return norm(t).replace(/[^a-z\s]/g,' ').replace(/ph/g,'f').replace(/th/g,'t').replace(/ch/g,'c').replace(/h/g,'').replace(/ae|oe/g,'e')
+  function laKey(t){return norm(t).replace(/[^a-z\s]/g,' ').replace(/\b(est|et|ed)\b/g,'e').replace(/gli/g,'li').replace(/w/g,'v').replace(/ai|oi/g,'e').replace(/ph/g,'f').replace(/th/g,'t').replace(/ch/g,'c').replace(/h/g,'').replace(/ae|oe/g,'e')
     .replace(/y/g,'i').replace(/j/g,'i').replace(/u(?=[aeio])/g,'v').replace(/k/g,'c').replace(/x/g,'s').replace(/cq|qu/g,'q').replace(/ti(?=[aeiou])/g,'zi').replace(/z+/g,'z')
     .replace(/m\b/g,'').replace(/([a-z])\1+/g,'$1').replace(/\s+/g,' ').trim()}
   window.castellumLaKey=laKey;
@@ -343,6 +343,10 @@
     const words=(A.size&&B.size)?hit/Math.max(A.size,B.size):0;
     return Math.min(1,d*.72+words*.28);
   }
+  function laWords(heard,target){
+    const H=laKey(heard).split(' ').filter(Boolean),T=laKey(target).split(' ').filter(Boolean);if(!H.length||!T.length)return 0;
+    let tot=0;for(const w of T){let b=0;for(const h of H){const d=w===h?1:dice(w,h);if(d>b)b=d}tot+=b}
+    const cov=tot/T.length,len=Math.min(1,H.length/T.length);return Math.min(1,cov*(.75+.25*len))*.95}
   startRec=function(st){
     const h=$("#heard"),btn=$('[data-lx="mic"]');
     if(LX.recog){try{LX.recog.stop()}catch(e){}return}
@@ -352,13 +356,13 @@
     let r;try{r=new SRec()}catch(e){micBlocked=true;renderStep();return}
     r.lang=localeFor(S.tgt);
     r.interimResults=true;r.maxAlternatives=8;r.continuous=false;LX.recog=r;
-    btn?.classList.add("on");if(h)h.textContent="Je t'écoute…";
+    btn?.classList.add("on");if(h)h.textContent=S.tgt==='la'?"Je t'écoute… (le micro entend le latin à l'italienne)":"Je t'écoute…";
     r.onresult=e=>{
       for(const res of e.results)for(const alt of res){
         any=any||alt.transcript;
         let sc=phraseScore(alt.transcript,target);
         if(ARABIZI_CODES.has(S.tgt))sc=Math.max(sc,arScore(alt.transcript,arabiziToArabic(target,S.tgt)));
-        if(S.tgt==='la')sc=Math.max(sc,phraseScore(laKey(alt.transcript),laKey(target)));
+        if(S.tgt==='la')sc=Math.max(sc,phraseScore(laKey(alt.transcript),laKey(target)),laWords(alt.transcript,target));
         if(translit)sc=Math.max(sc,phraseScore(alt.transcript,translit));
         if(Number.isFinite(alt.confidence)&&alt.confidence>0)sc=Math.min(1,sc*.9+alt.confidence*.1);
         if(sc>bestSc){bestSc=sc;best=alt.transcript}
@@ -374,8 +378,12 @@
       if(!LX||LX.recog!==r)return;LX.recog=null;btn?.classList.remove("on");
       if(!best&&!any){if(h)h.textContent="Je n'ai rien entendu. Touche le micro et réessaie.";return}
       st.tries=(st.tries||0)+1;st.heard=best||any;const pc=Math.round(bestSc*100);
-      if(bestSc>=.60){grade(true,bestSc>=.87?"Prononciation excellente !":`Bien prononcé ! (${pc} %)`);return}
+      const anc=S.tgt==='la'||S.tgt==='grc',seuil=anc?.50:.60;
+      if(bestSc>=seuil){grade(true,bestSc>=.87?"Prononciation excellente !":`Bien prononcé ! (${pc} %)`);return}
       if(st.tries<3){if(h)h.innerHTML=`Entendu : « ${esc(st.heard)} » · ${pc} %<br><b>Réécoute puis réessaie (${3-st.tries} essai${3-st.tries>1?"s":""})</b>`;return}
+      if(anc){/* le micro ne connaît ni le latin ni le grec ancien : on passe sans compter d'erreur */
+        LX.steps.splice(LX.i,1);toast(S.tgt==='la'?"Le micro écoute le latin avec l'italien et ne t'a pas compris : on passe, sans erreur.":"Le micro écoute le grec ancien avec le grec moderne et ne t'a pas compris : on passe, sans erreur.");
+        if(LX.i>=LX.steps.length){try{finish()}catch(e){}}else renderStep();return}
       grade(false)
     };
     try{r.start()}catch(e){LX.recog=null;btn?.classList.remove("on")}
